@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogistiCamisa - Dashboard SaaS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #0ea5e9;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --bg-main: #f8f9fa;
+            --border: #e5e7eb;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            box-shadow: 2px 0 4px rgba(0,0,0,0.02);
+        }
+
+        .sidebar-header {
+            padding: 24px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin: 4px 0;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            background: transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--gray-50);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: rgba(79, 70, 229, 0.08);
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: white;
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ALERT */
+        .alert {
+            background: var(--danger);
+            color: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        .alert-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+        }
+
+        .alert-content h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .alert-content p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        /* FILTERS */
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-search {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-search input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .filter-search input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            background: white;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .chip:hover {
+            background: var(--gray-50);
+            border-color: var(--gray-300);
+        }
+
+        .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* TABLE */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--border);
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr {
+            transition: background 0.2s ease;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #92400e;
+        }
+
+        .badge-validated {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+        }
+
+        .badge-invalid {
+            background: rgba(239, 68, 68, 0.1);
+            color: #7f1d1d;
+        }
+
+        .badge-sent {
+            background: rgba(59, 130, 246, 0.1);
+            color: #1e40af;
+        }
+
+        .badge-delivered {
+            background: rgba(16, 185, 129, 0.1);
+            color: #065f46;
+        }
+
+        .badge-in-transit {
+            background: rgba(59, 130, 246, 0.1);
+            color: #1e40af;
+        }
+
+        .badge-taxed {
+            background: rgba(239, 68, 68, 0.1);
+            color: #7f1d1d;
+        }
+
+        .badge-overdue {
+            background: rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+            animation: pulse 1.5s infinite;
+            font-weight: 700;
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* DETAIL PANEL */
+        .detail-panel {
+            position: fixed;
+            right: -500px;
+            top: 0;
+            width: 500px;
+            height: 100vh;
+            background: white;
+            border-left: 1px solid var(--border);
+            box-shadow: -2px 0 8px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 1000;
+            transition: right 0.3s ease;
+        }
+
+        .detail-panel.active {
+            right: 0;
+        }
+
+        .detail-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .detail-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .detail-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .detail-content {
+            padding: 20px;
+        }
+
+        .detail-section {
+            margin-bottom: 24px;
+        }
+
+        .detail-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--gray-100);
+            font-size: 14px;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .product-item {
+            background: var(--gray-50);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .product-image {
+            width: 40px;
+            height: 40px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .product-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .product-detail {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-content {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .variables-panel {
+            background: var(--gray-50);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+        }
+
+        .variables-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .variables-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .variable-tag {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            color: var(--primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .variable-tag:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* TOGGLE SWITCH */
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle {
+            width: 50px;
+            height: 28px;
+            background: var(--gray-300);
+            border-radius: 14px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.3s ease;
+            border: none;
+            padding: 0;
+        }
+
+        .toggle.active {
+            background: var(--primary);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s ease;
+        }
+
+        .toggle.active::after {
+            left: 24px;
+        }
+
+        /* CODE BLOCK */
+        .code-block {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 16px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin: 12px 0;
+            border: 1px solid #2a2a4e;
+        }
+
+        .code-block code {
+            color: #e0e0e0;
+        }
+
+        .code-block .keyword { color: #7c3aed; }
+        .code-block .string { color: #34d399; }
+        .code-block .comment { color: #6b7280; }
+
+        /* ACTION BAR */
+        .action-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-bar-info {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .action-bar-inputs {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            min-width: 300px;
+            flex-wrap: wrap;
+        }
+
+        .action-bar-inputs input {
+            padding: 8px 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 4px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 13px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .action-bar-inputs input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .action-bar-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-bar .btn {
+            background: white;
+            color: var(--primary);
+            padding: 8px 12px;
+            font-size: 13px;
+        }
+
+        .action-bar .btn:hover {
+            background: var(--gray-100);
+        }
+
+        /* TRACKING */
+        .tracking-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tracking-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .tracking-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .tracking-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .tracking-code {
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 700;
+            margin: 8px 0;
+        }
+
+        .tracking-info {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .tracking-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .tracking-card.expanded .tracking-body {
+            max-height: 500px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -14px;
+            top: 4px;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px var(--border);
+        }
+
+        .timeline-item:first-child::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 12px;
+            width: 1px;
+            height: 100%;
+            background: var(--border);
+        }
+
+        .timeline-time {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .timeline-desc {
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* SETTINGS */
+        .settings-section {
+            margin-bottom: 32px;
+        }
+
+        .settings-section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .template-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .template-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .template-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .template-name {
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .template-type {
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .template-preview {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin-bottom: 12px;
+            min-height: 36px;
+        }
+
+        /* DEPLOY GUIDE */
+        .deploy-section {
+            margin-bottom: 40px;
+        }
+
+        .deploy-section h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .deploy-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 24px;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .deploy-section p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .deploy-section ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .deploy-section li {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .deploy-section li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* VIDEO WIDGET */
+        .video-widget-section {
+            margin-bottom: 32px;
+        }
+
+        .video-widget-subtitle {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .product-video-table {
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .product-video-table thead {
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .product-video-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-video-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .product-video-table tbody tr:hover {
+            background: var(--gray-50);
+        }
+
+        .video-preview {
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            background: var(--gray-50);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-bubble {
+            width: 80px;
+            height: 80px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 32px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            cursor: pointer;
+        }
+
+        .install-code {
+            background: #1a1a2e;
+            color: #e0e0e0;
+            padding: 16px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            word-break: break-all;
+            margin: 16px 0;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gray-300);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gray-400);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .detail-panel {
+                width: 100%;
+                right: -100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-search {
+                min-width: auto;
+            }
+
+            .action-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .action-bar-inputs {
+                min-width: auto;
+                flex-direction: column;
+            }
+
+            .action-bar-inputs input {
+                min-width: auto;
+            }
+
+            .content-area {
+                padding: 16px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 11l3 3L22 4"></path>
+                        <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    LogistiCamisa
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item active" onclick="switchTab('dashboard')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('pedidos')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 11H3v2h6v-2zm0-4H3v2h6V7zm6 0v2h6V7h-6zm0 4v2h6v-2h-6zM9 3H3v2h6V3zm6 0v2h6V3h-6z"></path>
+                    </svg>
+                    <span>Pedidos</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('fornecedores')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"></path>
+                    </svg>
+                    <span>Fornecedores</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('rastreamento')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="1"></circle>
+                        <path d="M12 1v6m0 6v6"></path>
+                        <path d="M4.22 4.22l4.24 4.24m2.12 2.12l4.24 4.24"></path>
+                        <path d="M1 12h6m6 0h6"></path>
+                        <path d="M4.22 19.78l4.24-4.24m2.12-2.12l4.24-4.24"></path>
+                    </svg>
+                    <span>Rastreamento</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('widget-video')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="23 7 16 12 23 17 23 7"></polygon>
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                    </svg>
+                    <span>Widget Vídeo</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('ajustes')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M12 1v6m0 6v6"></path>
+                        <path d="M4.22 4.22l4.24 4.24m2.12 2.12l4.24 4.24"></path>
+                        <path d="M1 12h6m6 0h6"></path>
+                        <path d="M4.22 19.78l4.24-4.24m2.12-2.12l4.24-4.24"></path>
+                        <path d="M19.78 19.78l-4.24-4.24m-2.12-2.12l-4.24-4.24"></path>
+                        <path d="M23 12h-6"></path>
+                        <path d="M19.78 4.22l-4.24 4.24"></path>
+                    </svg>
+                    <span>Ajustes</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('deploy')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"></path>
+                        <path d="M12 12v8"></path>
+                        <path d="M12 12l6.5-3.75"></path>
+                        <path d="M12 12l-6.5-3.75"></path>
+                    </svg>
+                    <span>Guia Deploy</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <div class="main-content">
+            <header class="header">
+                <h1 class="header-title" id="header-title">Dashboard</h1>
+                <div class="header-user">
+                    <span>Bem-vindo, Danilo</span>
+                </div>
+            </header>
+
+            <!-- CONTENT AREA -->
+            <div class="content-area">
+                <!-- TAB: DASHBOARD -->
+                <div id="dashboard" class="tab-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Pedidos</div>
+                            <div class="stat-value" id="stat-total">8</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Aguardando Validação</div>
+                            <div class="stat-value" id="stat-pending">2</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Validados</div>
+                            <div class="stat-value" id="stat-validated">2</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Dados Inválidos</div>
+                            <div class="stat-value" id="stat-invalid">1</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Enviados Fornecedor</div>
+                            <div class="stat-value" id="stat-sent">1</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Entregues</div>
+                            <div class="stat-value" id="stat-delivered">1</div>
+                        </div>
+                    </div>
+
+                    <div id="alert-taxed" class="alert" style="display: none;">
+                        <div class="alert-icon">⚠️</div>
+                        <div class="alert-content">
+                            <h3>Pedidos Taxados em Atraso</h3>
+                            <p id="alert-taxed-msg">Você tem pedidos com taxa não paga há mais de 3 dias. Clique em "Rastreamento" para ações.</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Ações Rápidas</div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                            <button class="btn btn-primary" onclick="switchTab('pedidos')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                                    <path d="M12 5v14M5 12h14"></path>
+                                </svg>
+                                Validar Pedidos
+                            </button>
+                            <button class="btn btn-primary" onclick="switchTab('fornecedores')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                                    <path d="M9 11H3v2h6v-2zm0-4H3v2h6V7zm6 0v2h6V7h-6zm0 4v2h6v-2h-6zM9 3H3v2h6V3zm6 0v2h6V3h-6z"></path>
+                                </svg>
+                                Enviar Fornecedor
+                            </button>
+                            <button class="btn btn-primary" onclick="switchTab('rastreamento')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                                    <path d="M12 1v6m0 6v6"></path>
+                                    <path d="M4.22 4.22l4.24 4.24m2.12 2.12l4.24 4.24"></path>
+                                    <path d="M1 12h6m6 0h6"></path>
+                                </svg>
+                                Rastreamento
+                            </button>
+                            <button class="btn btn-primary" onclick="switchTab('ajustes')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                    <path d="M12 1v6m0 6v6"></path>
+                                </svg>
+                                Configurações
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: PEDIDOS -->
+                <div id="pedidos" class="tab-content">
+                    <div class="filter-bar">
+                        <div class="filter-search">
+                            <input type="text" id="search-orders" placeholder="Buscar por pedido, cliente ou CPF..." onkeyup="filterOrders()">
+                        </div>
+                        <div class="filter-chips">
+                            <div class="chip active" onclick="setStatusFilter('todos')">Todos</div>
+                            <div class="chip" onclick="setStatusFilter('pending_validation')">Aguardando</div>
+                            <div class="chip" onclick="setStatusFilter('validated')">Validados</div>
+                            <div class="chip" onclick="setStatusFilter('invalid_data')">Inválidos</div>
+                            <div class="chip" onclick="setStatusFilter('sent_to_supplier')">Enviados</div>
+                            <div class="chip" onclick="setStatusFilter('delivered')">Entregues</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-wrapper">
+                            <table id="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pedido #</th>
+                                        <th>Cliente</th>
+                                        <th>Produto</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: FORNECEDORES -->
+                <div id="fornecedores" class="tab-content">
+                    <div class="filter-bar">
+                        <div class="filter-chips">
+                            <div class="chip active" onclick="setSupplierFilter('todos')">Todos</div>
+                            <div class="chip" onclick="setSupplierFilter('prontos')">Prontos para Envio</div>
+                            <div class="chip" onclick="setSupplierFilter('enviados')">Já Enviados</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div id="supplier-action-bar" class="action-bar" style="display: none;">
+                            <div class="action-bar-info">
+                                <span id="supplier-selected-count">0</span> pedidos selecionados
+                            </div>
+                            <div class="action-bar-inputs">
+                                <input type="email" id="supplier-email" placeholder="Email do fornecedor" value="fornecedor@futsupply.com">
+                                <input type="text" id="supplier-whatsapp" placeholder="WhatsApp (+55 XX 99999-0000)" value="+55 11 99999-0000">
+                            </div>
+                            <div class="action-bar-buttons">
+                                <button class="btn" onclick="sendToSupplierEmail()">📧 Enviar E-mail</button>
+                                <button class="btn" onclick="sendToSupplierWhatsApp()">💬 WhatsApp</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table id="supplier-table">
+                                <thead>
+                                    <tr>
+                                        <th><input type="checkbox" id="select-all-supplier" onchange="toggleSelectAll(this, 'supplier')"></th>
+                                        <th>Pedido #</th>
+                                        <th>Cliente</th>
+                                        <th>Produto</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="supplier-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: RASTREAMENTO -->
+                <div id="rastreamento" class="tab-content">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total</div>
+                            <div class="stat-value" id="stat-tracking-total">4</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Em Trânsito</div>
+                            <div class="stat-value" id="stat-tracking-transit">1</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Entregues</div>
+                            <div class="stat-value" id="stat-tracking-delivered">1</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Taxados</div>
+                            <div class="stat-value" id="stat-tracking-taxed" style="color: var(--danger);">1</div>
+                        </div>
+                    </div>
+
+                    <div id="alert-tracking-taxed" class="alert" style="display: none;">
+                        <div class="alert-icon">⚠️</div>
+                        <div class="alert-content">
+                            <h3>Pedido Taxado em Atraso</h3>
+                            <p>Pedido #1005 está taxado há mais de 3 dias. Ação imediata necessária!</p>
+                        </div>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="filter-search">
+                            <input type="text" id="search-tracking" placeholder="Buscar por pedido ou código de rastreio..." onkeyup="filterTracking()">
+                        </div>
+                        <div class="filter-chips">
+                            <div class="chip active" onclick="setTrackingFilter('todos')">Todos</div>
+                            <div class="chip" onclick="setTrackingFilter('transit')">Em Trânsito</div>
+                            <div class="chip" onclick="setTrackingFilter('delivered')">Entregues</div>
+                            <div class="chip" onclick="setTrackingFilter('taxed')">Taxados</div>
+                            <div class="chip" onclick="setTrackingFilter('alerts')">Alertas</div>
+                        </div>
+                    </div>
+
+                    <div id="tracking-cards-container">
+                    </div>
+                </div>
+
+                <!-- TAB: WIDGET VIDEO -->
+                <div id="widget-video" class="tab-content">
+                    <div class="video-widget-section">
+                        <h2>Configuração do Widget de Vídeo</h2>
+                        <p class="video-widget-subtitle">Configure o widget de vídeo flutuante que será exibido na loja do assinante</p>
+
+                        <div class="card">
+                            <div class="form-group">
+                                <label class="form-label">Ativar Widget de Vídeo</label>
+                                <div class="toggle-switch">
+                                    <button class="toggle active" id="widget-toggle" onclick="toggleWidgetEnabled(this)"></button>
+                                    <span id="widget-status">Ativado</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title">Vídeo Institucional</div>
+                            <div class="form-group">
+                                <label class="form-label">URL do Vídeo (YouTube ou Vimeo)</label>
+                                <input type="text" class="form-input" id="video-url" placeholder="https://www.youtube.com/embed/..." value="https://www.youtube.com/embed/dQw4w9WgXcQ">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Legenda Institucional</label>
+                                <input type="text" class="form-input" id="video-caption" placeholder="Conheça nossa marca!" value="Conheça nossa marca!">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Posição</label>
+                                <select class="form-select" id="video-position">
+                                    <option value="bottom-right">Canto inferior direito</option>
+                                    <option value="bottom-left">Canto inferior esquerdo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Autoplay</label>
+                                <div class="toggle-switch">
+                                    <button class="toggle" id="video-autoplay" onclick="toggleAutoplay(this)"></button>
+                                    <span id="autoplay-status">Desativado</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Iniciar Mutado</label>
+                                <div class="toggle-switch">
+                                    <button class="toggle active" id="video-muted" onclick="toggleMuted(this)"></button>
+                                    <span id="muted-status">Ativado</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title">Vídeos por Produto</div>
+                            <div class="table-wrapper">
+                                <table id="product-videos-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Produto</th>
+                                            <th>URL do Vídeo</th>
+                                            <th>Legenda</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="product-videos-body">
+                                        <tr>
+                                            <td>Flamengo Home</td>
+                                            <td><code style="color: var(--primary);">youtube.com/embed/...</code></td>
+                                            <td>Conheça o uniforme</td>
+                                            <td>
+                                                <button class="btn btn-secondary btn-small">Editar</button>
+                                                <button class="btn btn-secondary btn-small">Deletar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Corinthians Away</td>
+                                            <td><code style="color: var(--primary);">youtube.com/embed/...</code></td>
+                                            <td>Segunda camisa</td>
+                                            <td>
+                                                <button class="btn btn-secondary btn-small">Editar</button>
+                                                <button class="btn btn-secondary btn-small">Deletar</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Palmeiras Home</td>
+                                            <td><code style="color: var(--primary);">youtube.com/embed/...</code></td>
+                                            <td>Uniforme 2024</td>
+                                            <td>
+                                                <button class="btn btn-secondary btn-small">Editar</button>
+                                                <button class="btn btn-secondary btn-small">Deletar</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn-primary" style="margin-top: 16px;">➕ Adicionar Vídeo</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title">Preview do Widget</div>
+                            <div class="video-preview">
+                                <div class="video-bubble">▶️</div>
+                            </div>
+                            <p style="text-align: center; color: var(--text-secondary); font-size: 12px;">O widget aparecerá flutuante na posição selecionada</p>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title">Código de Instalação</div>
+                            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 12px;">Cole este código no theme.liquid do tema do assinante, antes da tag <code>&lt;/body&gt;</code></p>
+                            <div class="install-code">&lt;script src="https://cdn.logisticamisa.app/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  LogistiCamisaWidget.init({
+    videoUrl: 'https://www.youtube.com/embed/...',
+    caption: 'Conheça nossa marca!',
+    position: 'bottom-right',
+    autoplay: false,
+    muted: true
+  });
+&lt;/script&gt;</div>
+                            <button class="btn btn-primary" onclick="copyInstallCode()" style="margin-top: 12px;">📋 Copiar Código</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title">Instalação Automática via API</div>
+                            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.6;">Para assinantes do plano Pro, o widget é instalado automaticamente via Shopify Asset API. Nenhuma ação manual necessária. O código é injetado diretamente no theme.liquid do tema ativo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: AJUSTES -->
+                <div id="ajustes" class="tab-content">
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">Configurações do Fornecedor</h2>
+                        <div class="card">
+                            <div class="form-group">
+                                <label class="form-label">E-mail do Fornecedor</label>
+                                <input type="email" class="form-input" id="settings-supplier-email" value="fornecedor@futsupply.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">WhatsApp do Fornecedor</label>
+                                <input type="tel" class="form-input" id="settings-supplier-whatsapp" value="+55 11 99999-0000" placeholder="+55 XX 99999-0000">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Nome do Fornecedor</label>
+                                <input type="text" class="form-input" id="settings-supplier-name" value="FutSupply Importação">
+                            </div>
+                            <button class="btn btn-primary" onclick="saveSettings()">💾 Salvar</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">Templates de Mensagens (CRM)</h2>
+                        <div class="template-cards" id="templates-container">
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h2 class="settings-section-title">Configurações Gerais</h2>
+                        <div class="card">
+                            <div class="form-group">
+                                <label class="form-label">Nome da Plataforma</label>
+                                <input type="text" class="form-input" id="settings-platform-name" value="LogistiCamisa">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">E-mail de Suporte</label>
+                                <input type="email" class="form-input" id="settings-support-email" value="suporte@logisticamisa.app">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Logo URL</label>
+                                <input type="text" class="form-input" id="settings-logo-url" placeholder="https://...">
+                            </div>
+                            <button class="btn btn-primary" onclick="saveSettings()">💾 Salvar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: DEPLOY GUIDE -->
+                <div id="deploy" class="tab-content">
+                    <div class="deploy-section">
+                        <h2>Guia Completo de Deployment - LogistiCamisa SaaS</h2>
+                        <p>Este guia fornece instruções passo a passo para fazer deploy da plataforma LogistiCamisa em um servidor de produção.</p>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Pré-requisitos</h2>
+                        <ul>
+                            <li>Node.js 18+ instalado</li>
+                            <li>npm ou yarn como gerenciador de pacotes</li>
+                            <li>Conta Shopify Partner ativa</li>
+                            <li>Servidor com suporte a Node.js (Railway, Render, Vercel ou similar)</li>
+                            <li>Banco de dados PostgreSQL (Supabase, Neon ou similar)</li>
+                            <li>Conhecimento básico de terminal/CLI</li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 1: Clonar o Projeto</h2>
+                        <p>Clone o repositório do projeto para sua máquina local:</p>
+                        <div class="code-block">git clone https://github.com/seu-usuario/logisticamisa.git
+cd logisticamisa</div>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 2: Instalar Dependências</h2>
+                        <p>Instale todas as dependências do projeto:</p>
+                        <div class="code-block">npm install</div>
+                        <p>Ou se preferir usar yarn:</p>
+                        <div class="code-block">yarn install</div>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 3: Configurar Variáveis de Ambiente</h2>
+                        <p>Crie um arquivo <code>.env</code> na raiz do projeto com as seguintes variáveis:</p>
+                        <div class="code-block">NODE_ENV=production
+PORT=3000
+
+# Shopify
+SHOPIFY_API_KEY=sua_chave_api_shopify
+SHOPIFY_API_SECRET=seu_secret_shopify
+SHOPIFY_SCOPES=read_orders,write_orders,read_products,read_customers,read_fulfillments
+
+# Database
+DATABASE_URL=postgresql://usuario:senha@host:5432/logisticamisa_db
+
+# Email (SMTP)
+SMTP_HOST=smtp.seuservidor.com
+SMTP_PORT=587
+SMTP_USER=seu_email@seudominio.com
+SMTP_PASSWORD=sua_senha_smtp
+SMTP_FROM=noreply@logisticamisa.app
+
+# WhatsApp API
+WHATSAPP_API_TOKEN=seu_token_api_whatsapp
+WHATSAPP_PHONE_NUMBER=5511999990000
+
+# App URL
+APP_URL=https://seu-dominio.com
+CALLBACK_URL=https://seu-dominio.com/auth/callback</div>
+                        <p><strong>Importante:</strong> Nunca commite o arquivo <code>.env</code> no Git. Use plataformas como Railway, Render ou Vercel para gerenciar variáveis de ambiente de forma segura.</p>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 4: Criar App na Shopify</h2>
+                        <p>Crie um novo app na plataforma Shopify Partner:</p>
+                        <ul>
+                            <li>Acesse <code>partners.shopify.com</code> e faça login</li>
+                            <li>Clique em "Create an app" e escolha "Custom app"</li>
+                            <li>Preencha o nome: "LogistiCamisa"</li>
+                            <li>Em "Admin API scopes", ative os escopos necessários (veja lista acima)</li>
+                            <li>Configure URLs:
+                                <ul>
+                                    <li>App URL: https://seu-dominio.com</li>
+                                    <li>Allowed redirect URLs: https://seu-dominio.com/auth/callback</li>
+                                </ul>
+                            </li>
+                            <li>Salve e copie a API Key e Secret para seu arquivo <code>.env</code></li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 5: Configurar Banco de Dados</h2>
+                        <p>Configure e execute as migrations do banco de dados:</p>
+                        <div class="code-block">npx prisma migrate deploy</div>
+                        <p>Para desenvolvedores, use:</p>
+                        <div class="code-block">npx prisma migrate dev --name init</div>
+                        <p><strong>Serviços recomendados:</strong></p>
+                        <ul>
+                            <li><strong>Supabase:</strong> PostgreSQL gratuito com 500MB. Acesse supabase.com</li>
+                            <li><strong>Neon:</strong> PostgreSQL Serverless gratuito. Acesse neon.tech</li>
+                            <li><strong>Vercel Postgres:</strong> Integrado com Vercel. Acesse vercel.com</li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 6: Deploy no Servidor</h2>
+
+                        <h3>Opção A: Railway (Recomendado para iniciantes)</h3>
+                        <ul>
+                            <li>Acesse <code>railway.app</code> e crie uma conta</li>
+                            <li>Crie um novo projeto</li>
+                            <li>Conecte seu repositório GitHub</li>
+                            <li>Adicione um banco de dados PostgreSQL (Built-in)</li>
+                            <li>Configure as variáveis de ambiente no painel Railway</li>
+                            <li>Faça commit de suas mudanças: <code>git push</code></li>
+                            <li>Railway fará o deploy automaticamente</li>
+                        </ul>
+
+                        <h3>Opção B: Render</h3>
+                        <ul>
+                            <li>Acesse <code>render.com</code> e crie uma conta</li>
+                            <li>Clique em "New +" e escolha "Web Service"</li>
+                            <li>Conecte seu repositório GitHub</li>
+                            <li>Configure:
+                                <ul>
+                                    <li>Runtime: Node</li>
+                                    <li>Build command: <code>npm install</code></li>
+                                    <li>Start command: <code>npm start</code></li>
+                                </ul>
+                            </li>
+                            <li>Adicione PostgreSQL no Render Database</li>
+                            <li>Configure variáveis de ambiente</li>
+                        </ul>
+
+                        <h3>Opção C: Vercel (Com Serverless Functions)</h3>
+                        <ul>
+                            <li>Acesse <code>vercel.com</code> e crie uma conta</li>
+                            <li>Importe seu repositório GitHub</li>
+                            <li>Configure framework como Next.js (se aplicável)</li>
+                            <li>Adicione Vercel Postgres ou banco externo</li>
+                            <li>Configure variáveis de ambiente</li>
+                            <li>Faça deploy com <code>vercel</code></li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 7: Configurar Webhooks Shopify</h2>
+                        <p>Configure webhooks no app Shopify para receber eventos de pedidos:</p>
+                        <div class="code-block">POST /webhooks/orders/paid
+POST /webhooks/orders/updated
+POST /webhooks/orders/cancelled
+POST /webhooks/fulfillments/updated</div>
+                        <p>No painel Shopify Partner, configure os endpoints:</p>
+                        <ul>
+                            <li>Topic: <code>orders/paid</code> → https://seu-dominio.com/webhooks/orders/paid</li>
+                            <li>Topic: <code>orders/updated</code> → https://seu-dominio.com/webhooks/orders/updated</li>
+                            <li>Topic: <code>fulfillments/updated</code> → https://seu-dominio.com/webhooks/fulfillments/updated</li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 8: Publicar na Shopify App Store (Opcional)</h2>
+                        <p>Para publicar seu app na Shopify App Store:</p>
+                        <ul>
+                            <li>Completo o app com todas as features</li>
+                            <li>Realize testes extensivos em loja de desenvolvimento</li>
+                            <li>Crie screenshots e descrição do app</li>
+                            <li>No Shopify Partner, acesse "Apps and channels" → "Distribution"</li>
+                            <li>Clique em "Request to make your app public"</li>
+                            <li>Envie para revisão da Shopify (pode levar 1-2 semanas)</li>
+                            <li>Após aprovação, seu app estará disponível na App Store</li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Passo 9: Testar o Fluxo Completo</h2>
+                        <p>Antes de ir para produção, teste todos os fluxos:</p>
+                        <ul>
+                            <li>✓ Instalação do app na loja de teste Shopify</li>
+                            <li>✓ Autenticação e login de usuários</li>
+                            <li>✓ Sincronização de pedidos do Shopify</li>
+                            <li>✓ Validação de CPF e dados do cliente</li>
+                            <li>✓ Envio de e-mail para fornecedor</li>
+                            <li>✓ Envio de mensagens WhatsApp</li>
+                            <li>✓ Rastreamento de pedidos</li>
+                            <li>✓ Notificações de taxa e atraso</li>
+                            <li>✓ Widget de vídeo em página do produto</li>
+                            <li>✓ Cancelamento e reembolso de pedidos</li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Troubleshooting Comum</h2>
+                        <p><strong>Erro: "Cannot find module"</strong></p>
+                        <div class="code-block">rm -rf node_modules package-lock.json
+npm install</div>
+
+                        <p><strong>Erro: "Database connection failed"</strong></p>
+                        <ul>
+                            <li>Verifique DATABASE_URL no arquivo .env</li>
+                            <li>Confirme que IP do servidor está autorizado no banco</li>
+                            <li>Teste conexão: <code>psql DATABASE_URL</code></li>
+                        </ul>
+
+                        <p><strong>Webhooks não chegando</strong></p>
+                        <ul>
+                            <li>Verifique APP_URL e CALLBACK_URL</li>
+                            <li>Certifique-se que domínio resolve corretamente</li>
+                            <li>Verifique logs de webhook no Shopify Partner</li>
+                        </ul>
+                    </div>
+
+                    <div class="deploy-section">
+                        <h2>Próximos Passos</h2>
+                        <ul>
+                            <li>Configurar domínio customizado com SSL</li>
+                            <li>Implementar monitoring e alertas (Sentry, DataDog)</li>
+                            <li>Configurar backups automáticos do banco de dados</li>
+                            <li>Implementar CI/CD pipeline com GitHub Actions</li>
+                            <li>Documentar processos e runbooks operacionais</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DETAIL PANEL FOR ORDERS -->
+    <div id="detail-panel" class="detail-panel">
+        <div class="detail-header">
+            <h2 class="detail-title" id="detail-title">Pedido #1001</h2>
+            <button class="detail-close" onclick="closeDetailPanel()">✕</button>
+        </div>
+        <div class="detail-content" id="detail-content">
+        </div>
+    </div>
+
+    <!-- MODAL FOR TEMPLATE EDITING -->
+    <div id="template-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-template-title">Editar Template</h2>
+                <button class="modal-close" onclick="closeTemplateModal()">✕</button>
+            </div>
+            <div class="modal-content">
+                <div class="form-group">
+                    <label class="form-label">Conteúdo do Template</label>
+                    <textarea class="form-textarea" id="template-content" placeholder="Digite o conteúdo do template..."></textarea>
+                    <div class="variables-panel">
+                        <div class="variables-title">Variáveis Disponíveis</div>
+                        <div class="variables-list">
+                            <div class="variable-tag" onclick="insertVariable('{nome_cliente}')">nome_cliente</div>
+                            <div class="variable-tag" onclick="insertVariable('{numero_pedido}')">numero_pedido</div>
+                            <div class="variable-tag" onclick="insertVariable('{valor_taxa}')">valor_taxa</div>
+                            <div class="variable-tag" onclick="insertVariable('{link_rastreio}')">link_rastreio</div>
+                            <div class="variable-tag" onclick="insertVariable('{codigo_rastreio}')">codigo_rastreio</div>
+                            <div class="variable-tag" onclick="insertVariable('{nome_produto}')">nome_produto</div>
+                            <div class="variable-tag" onclick="insertVariable('{endereco}')">endereco</div>
+                            <div class="variable-tag" onclick="insertVariable('{cpf}')">cpf</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="saveTemplate()">💾 Salvar Template</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MOCK DATA
+        const orders = [
+            { id: 1001, customer: 'Lucas Oliveira Santos', product: 'Flamengo Home', price: 149.90, status: 'validated', cpf: '12345678901', email: 'lucas@email.com', phone: '11987654321', playerName: 'LUCAS', playerNumber: '10', size: 'G', sponsor: 'Standard', trackingCode: 'LB123456789CN', trackingStatus: 'in_transit', lastUpdate: new Date(Date.now() - 2*24*60*60*1000), address: 'Rua A, 123, São Paulo, SP' },
+            { id: 1002, customer: 'Maria', product: 'Corinthians Away', price: 139.90, status: 'invalid_data', cpf: 'INVALID', email: 'maria@email.com', phone: '11987654322', playerName: '', playerNumber: '', size: '', sponsor: '', address: 'Rua B, 456, Rio de Janeiro, RJ' },
+            { id: 1003, customer: 'Pedro Henrique Costa', product: '2x Atlético-MG', price: 279.80, status: 'sent_to_supplier', cpf: '98765432109', email: 'pedro@email.com', phone: '11987654323', playerName: 'PEDRO', playerNumber: '7', size: 'M', sponsor: 'Premium', trackingCode: 'LB111222333CN', trackingStatus: 'in_transit', lastUpdate: new Date(Date.now() - 5*24*60*60*1000), address: 'Rua C, 789, Belo Horizonte, MG' },
+            { id: 1004, customer: 'Ana Carolina Ferreira Lima', product: 'Palmeiras Home', price: 159.90, status: 'pending_validation', cpf: '11111111111', email: 'ana@email.com', phone: '11987654324', playerName: 'ANA', playerNumber: '15', size: 'P', sponsor: 'Standard', address: 'Rua D, 101, Brasília, DF' },
+            { id: 1005, customer: 'Rafael Souza Mendes', product: 'Grêmio Home', price: 149.90, status: 'shipped', cpf: '22222222222', email: 'rafael@email.com', phone: '11987654325', playerName: 'RAFAEL', playerNumber: '9', size: 'G', sponsor: 'Standard', trackingCode: 'LB987654321CN', trackingStatus: 'taxed', lastUpdate: new Date('2026-04-09'), taxAmount: 87.50, taxedDaysOverdue: 6, address: 'Rua E, 202, Porto Alegre, RS' },
+            { id: 1006, customer: 'Juliana Almeida', product: 'São Paulo Away', price: 139.90, status: 'pending_validation', cpf: '33333333333', email: 'juliana@email.com', phone: '11987654326', playerName: 'JULIANA', playerNumber: '12', size: 'P', sponsor: 'Standard', address: 'Rua F, 303, Salvador, BA' },
+            { id: 1007, customer: 'Carlos Eduardo Ribeiro', product: 'Bahia Home', price: 149.90, status: 'delivered', cpf: '44444444444', email: 'carlos@email.com', phone: '11987654327', playerName: 'CARLOS', playerNumber: '5', size: 'M', sponsor: 'Premium', trackingCode: 'LB555666777CN', trackingStatus: 'delivered', lastUpdate: new Date(Date.now() - 3*24*60*60*1000), address: 'Rua G, 404, Recife, PE' },
+            { id: 1008, customer: 'Fernanda Cristina Barbosa', product: 'Fortaleza Home', price: 149.90, status: 'validated', cpf: '55555555555', email: 'fernanda@email.com', phone: '11987654328', playerName: 'FERNANDA', playerNumber: '8', size: 'M', sponsor: 'Standard', address: 'Rua H, 505, Curitiba, PR' }
+        ];
+
+        const templates = [
+            { id: 1, name: 'Pedido Confirmado', type: 'email', preview: 'Seu pedido foi confirmado com sucesso!', content: 'Olá {nome_cliente},\n\nSeu pedido #{numero_pedido} foi confirmado.\nValor: R$ {valor_taxa}\n\nObrigado!' },
+            { id: 2, name: 'Código de Rastreio Enviado', type: 'ambos', preview: 'Seu pedido está a caminho!', content: 'Seu pedido #{numero_pedido} está em trânsito!\nCódigo: {codigo_rastreio}\nRastreie: {link_rastreio}' },
+            { id: 3, name: 'Pedido Taxado', type: 'ambos', preview: 'Seu pedido foi taxado pela alfândega', content: 'Atenção! Seu pedido #{numero_pedido} foi taxado.\nValor da taxa: R$ {valor_taxa}\nAção necessária!' },
+            { id: 4, name: 'Taxa em Atraso (Lembrete)', type: 'ambos', preview: 'Lembrete: Taxa não paga', content: 'Atenção {nome_cliente}!\nSua taxa de R$ {valor_taxa} não foi paga.\nPor favor, regularize!' },
+            { id: 5, name: 'Pedido Entregue', type: 'email', preview: 'Seu pedido foi entregue!', content: 'Parabéns {nome_cliente}!\nSeu pedido #{numero_pedido} foi entregue.\nObrigado pela compra!' }
+        ];
+
+        let currentTab = 'dashboard';
+        let statusFilter = 'todos';
+        let searchQuery = '';
+        let supplierFilter = 'todos';
+        let trackingFilter = 'todos';
+        let selectedOrders = new Set();
+        let detailPanelOrder = null;
+        let currentTemplate = null;
+
+        // TAB SWITCHING
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.nav-item').classList.add('active');
+
+            currentTab = tabName;
+
+            const titles = {
+                dashboard: 'Dashboard',
+                pedidos: 'Pedidos',
+                fornecedores: 'Fornecedores',
+                rastreamento: 'Rastreamento',
+                'widget-video': 'Widget de Vídeo',
+                ajustes: 'Ajustes',
+                deploy: 'Guia de Deploy'
+            };
+            document.getElementById('header-title').textContent = titles[tabName];
+
+            if (tabName === 'pedidos') renderOrders();
+            if (tabName === 'fornecedores') renderSupplierTable();
+            if (tabName === 'rastreamento') renderTracking();
+            if (tabName === 'ajustes') renderTemplates();
+
+            updateDashboardStats();
+        }
+
+        // STATS
+        function updateDashboardStats() {
+            const stats = {
+                total: orders.length,
+                pending: orders.filter(o => o.status === 'pending_validation').length,
+                validated: orders.filter(o => o.status === 'validated').length,
+                invalid: orders.filter(o => o.status === 'invalid_data').length,
+                sent: orders.filter(o => o.status === 'sent_to_supplier').length,
+                delivered: orders.filter(o => o.status === 'delivered').length
+            };
+
+            document.getElementById('stat-total').textContent = stats.total;
+            document.getElementById('stat-pending').textContent = stats.pending;
+            document.getElementById('stat-validated').textContent = stats.validated;
+            document.getElementById('stat-invalid').textContent = stats.invalid;
+            document.getElementById('stat-sent').textContent = stats.sent;
+            document.getElementById('stat-delivered').textContent = stats.delivered;
+
+            // Check for taxed overdue
+            const taxedOverdue = orders.find(o => o.trackingStatus === 'taxed' && o.taxedDaysOverdue > 3);
+            const alertBox = document.getElementById('alert-taxed');
+            if (taxedOverdue) {
+                alertBox.style.display = 'flex';
+            } else {
+                alertBox.style.display = 'none';
+            }
+
+            // Tracking stats
+            const trackingOrders = orders.filter(o => o.trackingCode);
+            document.getElementById('stat-tracking-total').textContent = trackingOrders.length;
+            document.getElementById('stat-tracking-transit').textContent = trackingOrders.filter(o => o.trackingStatus === 'in_transit').length;
+            document.getElementById('stat-tracking-delivered').textContent = trackingOrders.filter(o => o.trackingStatus === 'delivered').length;
+            document.getElementById('stat-tracking-taxed').textContent = trackingOrders.filter(o => o.trackingStatus === 'taxed').length;
+
+            const alertTrackingBox = document.getElementById('alert-tracking-taxed');
+            if (taxedOverdue) {
+                alertTrackingBox.style.display = 'flex';
+            } else {
+                alertTrackingBox.style.display = 'none';
+            }
+        }
+
+        // ORDERS RENDERING
+        function renderOrders() {
+            const filtered = orders.filter(order => {
+                const matchesStatus = statusFilter === 'todos' || order.status === statusFilter;
+                const matchesSearch = order.customer.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                     order.id.toString().includes(searchQuery) ||
+                                     order.cpf.includes(searchQuery);
+                return matchesStatus && matchesSearch;
+            });
+
+            const tbody = document.getElementById('orders-body');
+            tbody.innerHTML = filtered.map(order => {
+                const statusBadges = {
+                    pending_validation: 'badge-pending',
+                    validated: 'badge-validated',
+                    invalid_data: 'badge-invalid',
+                    sent_to_supplier: 'badge-sent',
+                    delivered: 'badge-delivered'
+                };
+
+                const statusLabels = {
+                    pending_validation: 'Aguardando',
+                    validated: 'Validado',
+                    invalid_data: 'Inválido',
+                    sent_to_supplier: 'Enviado',
+                    delivered: 'Entregue'
+                };
+
+                return `<tr onclick="openDetailPanel(${order.id})">
+                    <td><strong>#${order.id}</strong></td>
+                    <td>${order.customer}</td>
+                    <td>${order.product}</td>
+                    <td>R$ ${order.price.toFixed(2)}</td>
+                    <td><span class="badge ${statusBadges[order.status]}">${statusLabels[order.status]}</span></td>
+                    <td><button class="btn btn-secondary btn-small" onclick="event.stopPropagation(); openDetailPanel(${order.id})">Ver</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        // FILTER ORDERS
+        function filterOrders() {
+            searchQuery = document.getElementById('search-orders').value;
+            renderOrders();
+        }
+
+        function setStatusFilter(filter) {
+            statusFilter = filter;
+            document.querySelectorAll('.filter-chips .chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            renderOrders();
+        }
+
+        // DETAIL PANEL
+        function openDetailPanel(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            detailPanelOrder = order;
+
+            const statusLabels = {
+                pending_validation: 'Aguardando Validação',
+                validated: 'Validado',
+                invalid_data: 'Dados Inválidos',
+                sent_to_supplier: 'Enviado ao Fornecedor',
+                delivered: 'Entregue'
+            };
+
+            document.getElementById('detail-title').textContent = `Pedido #${order.id}`;
+
+            let html = `
+                <div class="detail-section">
+                    <div class="detail-section-title">Status de Validação</div>
+                    <div class="detail-row">
+                        <span class="detail-label">CPF</span>
+                        <span class="detail-value">${order.cpf === 'INVALID' ? '❌ Inválido' : '✓ Válido'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Nome</span>
+                        <span class="detail-value">${order.customer.split(' ').length >= 2 ? '✓ Válido' : '❌ Incompleto'}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Correspondência</span>
+                        <span class="detail-value">✓ Confere</span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Dados do Cliente</div>
+                    <div class="detail-row">
+                        <span class="detail-label">Nome</span>
+                        <span class="detail-value">${order.customer}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">CPF</span>
+                        <span class="detail-value">${order.cpf}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">E-mail</span>
+                        <span class="detail-value" style="font-size: 12px;">${order.email}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Telefone</span>
+                        <span class="detail-value">${order.phone}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Endereço</span>
+                        <span class="detail-value" style="font-size: 12px;">${order.address}</span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Produtos</div>
+                    <div class="product-item">
+                        <div class="product-image">👕</div>
+                        <div class="product-name">${order.product}</div>
+                        ${order.playerName ? `<div class="product-detail">Nome: ${order.playerName}</div>` : ''}
+                        ${order.playerNumber ? `<div class="product-detail">Número: ${order.playerNumber}</div>` : ''}
+                        ${order.size ? `<div class="product-detail">Tamanho: ${order.size}</div>` : ''}
+                        ${order.sponsor ? `<div class="product-detail">Patrocinador: ${order.sponsor}</div>` : ''}
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Valores</div>
+                    <div class="detail-row">
+                        <span class="detail-label">Total</span>
+                        <span class="detail-value">R$ ${order.price.toFixed(2)}</span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">Ações</div>
+            `;
+
+            if (order.status === 'pending_validation') {
+                html += `<button class="btn btn-primary" style="width: 100%; margin-bottom: 8px;" onclick="validateOrder(${order.id})">✓ Validar Pedido</button>`;
+            }
+
+            if (order.status === 'invalid_data') {
+                html += `<button class="btn btn-primary" style="width: 100%;" onclick="notifyCustomer(${order.id})">📧 Notificar Cliente</button>`;
+            }
+
+            html += `</div>`;
+
+            document.getElementById('detail-content').innerHTML = html;
+            document.getElementById('detail-panel').classList.add('active');
+        }
+
+        function closeDetailPanel() {
+            document.getElementById('detail-panel').classList.remove('active');
+            detailPanelOrder = null;
+        }
+
+        // VALIDATE ORDER
+        function validateOrder(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            order.status = 'validated';
+            alert(`✓ Pedido #${orderId} validado com sucesso!`);
+            closeDetailPanel();
+            renderOrders();
+            updateDashboardStats();
+        }
+
+        // NOTIFY CUSTOMER
+        function notifyCustomer(orderId) {
+            alert(`📧 Notificação enviada ao cliente do pedido #${orderId}`);
+            closeDetailPanel();
+        }
+
+        // SUPPLIER TABLE
+        function renderSupplierTable() {
+            const filtered = orders.filter(order => {
+                let matchesFilter = true;
+                if (supplierFilter === 'prontos') matchesFilter = order.status === 'validated';
+                if (supplierFilter === 'enviados') matchesFilter = order.status === 'sent_to_supplier';
+                return matchesFilter;
+            });
+
+            const tbody = document.getElementById('supplier-body');
+            tbody.innerHTML = filtered.map(order => {
+                const statusBadges = {
+                    validated: 'badge-validated',
+                    sent_to_supplier: 'badge-sent'
+                };
+
+                const statusLabels = {
+                    validated: 'Validado',
+                    sent_to_supplier: 'Enviado'
+                };
+
+                return `<tr>
+                    <td><input type="checkbox" class="checkbox supplier-checkbox" value="${order.id}" onchange="updateSupplierSelection()"></td>
+                    <td><strong>#${order.id}</strong></td>
+                    <td>${order.customer}</td>
+                    <td>${order.product}</td>
+                    <td>R$ ${order.price.toFixed(2)}</td>
+                    <td><span class="badge ${statusBadges[order.status]}">${statusLabels[order.status]}</span></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function setSupplierFilter(filter) {
+            supplierFilter = filter;
+            document.querySelectorAll('#fornecedores .filter-chips .chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            renderSupplierTable();
+        }
+
+        function updateSupplierSelection() {
+            const checkboxes = document.querySelectorAll('.supplier-checkbox:checked');
+            selectedOrders = new Set(Array.from(checkboxes).map(cb => parseInt(cb.value)));
+
+            const actionBar = document.getElementById('supplier-action-bar');
+            if (selectedOrders.size > 0) {
+                actionBar.style.display = 'flex';
+                document.getElementById('supplier-selected-count').textContent = selectedOrders.size;
+            } else {
+                actionBar.style.display = 'none';
+            }
+        }
+
+        function toggleSelectAll(checkbox, type) {
+            const checkboxes = document.querySelectorAll('.supplier-checkbox');
+            checkboxes.forEach(cb => cb.checked = checkbox.checked);
+            updateSupplierSelection();
+        }
+
+        function sendToSupplierEmail() {
+            if (selectedOrders.size === 0) return;
+            const email = document.getElementById('supplier-email').value;
+            alert(`📧 ${selectedOrders.size} pedidos enviados para ${email}`);
+            selectedOrders.forEach(orderId => {
+                const order = orders.find(o => o.id === orderId);
+                if (order) order.status = 'sent_to_supplier';
+            });
+            selectedOrders.clear();
+            renderSupplierTable();
+            updateDashboardStats();
+        }
+
+        function sendToSupplierWhatsApp() {
+            if (selectedOrders.size === 0) return;
+            const whatsapp = document.getElementById('supplier-whatsapp').value.replace(/\D/g, '');
+            const message = Array.from(selectedOrders).map(orderId => {
+                const order = orders.find(o => o.id === orderId);
+                return `Pedido #${order.id}\n${order.product}\nCustomização: ${order.playerName} #${order.playerNumber} ${order.size}\nEndereço: ${order.address}\nCPF: ${order.cpf}`;
+            }).join('\n\n');
+            const waLink = `https://wa.me/55${whatsapp}?text=${encodeURIComponent(message)}`;
+            window.open(waLink, '_blank');
+            alert(`💬 Abrindo WhatsApp para ${Array.from(selectedOrders).length} pedido(s)...`);
+        }
+
+        // TRACKING
+        function renderTracking() {
+            const trackingOrders = orders.filter(o => o.trackingCode);
+            const filtered = trackingOrders.filter(order => {
+                let matchesFilter = true;
+                if (trackingFilter === 'transit') matchesFilter = order.trackingStatus === 'in_transit';
+                if (trackingFilter === 'delivered') matchesFilter = order.trackingStatus === 'delivered';
+                if (trackingFilter === 'taxed') matchesFilter = order.trackingStatus === 'taxed';
+                if (trackingFilter === 'alerts') matchesFilter = order.trackingStatus === 'taxed' && order.taxedDaysOverdue > 3;
+
+                const matchesSearch = order.id.toString().includes(searchQuery) || order.trackingCode.includes(searchQuery);
+                return matchesFilter && matchesSearch;
+            });
+
+            const container = document.getElementById('tracking-cards-container');
+            container.innerHTML = filtered.map(order => {
+                const statusBadges = {
+                    in_transit: { class: 'badge-in-transit', label: 'Em Trânsito' },
+                    delivered: { class: 'badge-delivered', label: 'Entregue' },
+                    taxed: { class: 'badge-taxed', label: 'Taxado' }
+                };
+
+                const badge = statusBadges[order.trackingStatus];
+                const overdue = order.trackingStatus === 'taxed' && order.taxedDaysOverdue > 3;
+
+                return `<div class="tracking-card" onclick="toggleTrackingExpand(this)">
+                    <div class="tracking-header">
+                        <div>
+                            <div class="tracking-title">#${order.id} - ${order.customer}</div>
+                            <div class="tracking-code">${order.trackingCode}</div>
+                        </div>
+                        <span class="badge ${badge.class} ${overdue ? 'badge-overdue' : ''}">${overdue ? '⚠️ ' : ''}${badge.label}</span>
+                    </div>
+                    <div class="tracking-info">
+                        Transportadora: Brasil Logística | ${order.lastUpdate ? `Última atualização: ${order.lastUpdate.toLocaleDateString('pt-BR')}` : ''}
+                        ${order.trackingStatus === 'taxed' ? `<br>Taxa: R$ ${order.taxAmount.toFixed(2)} | Atraso: ${order.taxedDaysOverdue} dias` : ''}
+                    </div>
+                    <div class="tracking-body">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-time">Pedido Recebido</div>
+                                <div class="timeline-desc">Pedido confirmado e em processamento</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-time">Em Trânsito</div>
+                                <div class="timeline-desc">Saiu da origem para o destino</div>
+                            </div>
+                            ${order.trackingStatus === 'delivered' ? `<div class="timeline-item">
+                                <div class="timeline-time">Entregue</div>
+                                <div class="timeline-desc">Pedido entregue com sucesso</div>
+                            </div>` : ''}
+                            ${order.trackingStatus === 'taxed' ? `<div class="timeline-item">
+                                <div class="timeline-time">Retenção Aduaneira</div>
+                                <div class="timeline-desc">Pedido retido pela alfândega - Taxa: R$ ${order.taxAmount.toFixed(2)}</div>
+                            </div>` : ''}
+                        </div>
+                        ${order.trackingStatus === 'taxed' ? `
+                            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+                                <div class="btn btn-primary btn-small" style="margin-right: 8px;" onclick="event.stopPropagation(); sendTaxedEmail(${order.id})">📧 Enviar E-mail</div>
+                                <div class="btn btn-primary btn-small" onclick="event.stopPropagation(); sendTaxedWhatsApp(${order.id})">💬 Notificar WhatsApp</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleTrackingExpand(element) {
+            element.classList.toggle('expanded');
+        }
+
+        function filterTracking() {
+            searchQuery = document.getElementById('search-tracking').value;
+            renderTracking();
+        }
+
+        function setTrackingFilter(filter) {
+            trackingFilter = filter;
+            document.querySelectorAll('#rastreamento .filter-chips .chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            renderTracking();
+        }
+
+        function sendTaxedEmail(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            alert(`📧 E-mail de notificação de taxa enviado para ${order.email}`);
+        }
+
+        function sendTaxedWhatsApp(orderId) {
+            const order = orders.find(o => o.id === orderId);
+            const whatsapp = order.phone.replace(/\D/g, '');
+            const message = `Olá ${order.customer}!\n\nSeu pedido #${order.id} foi retido pela alfândega.\n\nTaxa a pagar: R$ ${order.taxAmount.toFixed(2)}\nCódigo de rastreio: ${order.trackingCode}\n\nPor favor, regularize o pagamento o mais breve possível.`;
+            const waLink = `https://wa.me/55${whatsapp}?text=${encodeURIComponent(message)}`;
+            window.open(waLink, '_blank');
+        }
+
+        // TEMPLATES
+        function renderTemplates() {
+            const container = document.getElementById('templates-container');
+            container.innerHTML = templates.map(template => {
+                const typeLabels = {
+                    email: '📧 E-mail',
+                    whatsapp: '💬 WhatsApp',
+                    ambos: '📧 Ambos'
+                };
+
+                return `<div class="template-card">
+                    <div class="template-name">${template.name}</div>
+                    <div class="badge ${template.type === 'email' ? 'badge-info' : 'badge-info'}" style="background: rgba(59, 130, 246, 0.1); color: #1e40af; margin-bottom: 12px; display: inline-block;">${typeLabels[template.type]}</div>
+                    <div class="template-preview">"${template.preview}"</div>
+                    <button class="btn btn-secondary btn-small" onclick="editTemplate(${template.id})">✏️ Editar</button>
+                </div>`;
+            }).join('');
+        }
+
+        function editTemplate(templateId) {
+            currentTemplate = templates.find(t => t.id === templateId);
+            document.getElementById('modal-template-title').textContent = `Editar: ${currentTemplate.name}`;
+            document.getElementById('template-content').value = currentTemplate.content;
+            document.getElementById('template-modal').classList.add('active');
+        }
+
+        function saveTemplate() {
+            if (currentTemplate) {
+                currentTemplate.content = document.getElementById('template-content').value;
+                alert(`✓ Template "${currentTemplate.name}" salvo com sucesso!`);
+                closeTemplateModal();
+                renderTemplates();
+            }
+        }
+
+        function insertVariable(variable) {
+            const textarea = document.getElementById('template-content');
+            textarea.value += variable;
+            textarea.focus();
+        }
+
+        function closeTemplateModal() {
+            document.getElementById('template-modal').classList.remove('active');
+            currentTemplate = null;
+        }
+
+        // VIDEO WIDGET
+        function toggleWidgetEnabled(button) {
+            button.classList.toggle('active');
+            document.getElementById('widget-status').textContent = button.classList.contains('active') ? 'Ativado' : 'Desativado';
+        }
+
+        function toggleAutoplay(button) {
+            button.classList.toggle('active');
+            document.getElementById('autoplay-status').textContent = button.classList.contains('active') ? 'Ativado' : 'Desativado';
+        }
+
+        function toggleMuted(button) {
+            button.classList.toggle('active');
+            document.getElementById('muted-status').textContent = button.classList.contains('active') ? 'Ativado' : 'Desativado';
+        }
+
+        function copyInstallCode() {
+            const code = document.querySelector('.install-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                alert('✓ Código copiado para a área de transferência!');
+            });
+        }
+
+        // SETTINGS
+        function saveSettings() {
+            alert('✓ Configurações salvas com sucesso!');
+        }
+
+        // INITIAL RENDER
+        updateDashboardStats();
+    </script>
+</body>
+</html>
